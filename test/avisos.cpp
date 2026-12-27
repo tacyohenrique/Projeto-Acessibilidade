@@ -1,25 +1,39 @@
-#include <cassert>
+// Testa só as regras dos avisos, passando a hora, a distância e o som na mão.
 #include "../Alerta/Avisos.h"
+#include "testes.h"
 
-int main() {
+TESTE("obstáculo bipa mesmo com a luz do barulho acesa") {
   Avisos a;
   a.atualizar(0, 100, 70);
-  assert(a.luz && !a.bipe);
+  CONFERE(a.luz && !a.bipe);
   a.atualizar(100, 20, 0);
-  assert(a.luz && a.bipe);
+  CONFERE(a.luz && a.bipe);
   a.atualizar(150, 20, 0);
-  assert(a.luz && !a.bipe);
+  CONFERE(a.luz && !a.bipe);
+}
+
+TESTE("a luz apaga cinco segundos depois do último barulho") {
+  Avisos a;
+  a.atualizar(0, 100, 70);
   a.atualizar(4999, 0, 0);
-  assert(a.luz && !a.bipe);
+  CONFERE(a.luz && !a.bipe);
   a.atualizar(5000, 0, 0);
-  assert(!a.luz);
+  CONFERE(!a.luz);
+}
+
+TESTE("obstáculo passa na frente do alarme de barulho") {
+  Avisos a;
   a.atualizar(6000, 31, 50);
-  assert(a.alarme && a.bipe);
+  CONFERE(a.alarme && a.bipe);
   a.atualizar(6060, 30, 50);
-  assert(!a.alarme && a.bipe);
+  CONFERE(!a.alarme && a.bipe);
+}
+
+TESTE("a virada do relógio, depois de 49 dias, não apaga a luz antes da hora") {
+  Avisos a;
   a.atualizar(UINT32_MAX - 100, 0, 70);
   a.atualizar(0, 0, 0);
-  assert(a.luz);
+  CONFERE(a.luz);
   a.atualizar(4900, 0, 0);
-  assert(!a.luz);
+  CONFERE(!a.luz);
 }
