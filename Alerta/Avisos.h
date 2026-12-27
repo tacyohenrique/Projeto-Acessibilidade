@@ -6,6 +6,7 @@ const int SEM_RESPOSTA = -1;  // o sensor não respondeu: fio solto ou defeito
 const int CAMINHO_LIVRE = 0;  // o sensor respondeu e não há nada até 400 cm
 
 // Tempos em milissegundos.
+const uint32_t MEMORIA_PERTO = 1000;    // continua avisando se o objeto sumir da leitura
 const uint32_t ESPERA_DEFEITO = 500;    // sem resposta por este tempo, é defeito
 const uint32_t DEFEITO_LIGADO = 600;    // bipe comprido, para não parecer obstáculo
 const uint32_t DEFEITO_PERIODO = 2000;
@@ -17,6 +18,8 @@ struct Avisos {
   uint32_t inicioBipe = 0;
   uint32_t inicioAlarme = 0;
   uint32_t inicioFalha = 0;
+  uint32_t ultimoPerto = 0;
+  int cmPerto = 0;
   bool alarme = false;
   bool obstaculo = false;
   bool semResposta = false;
@@ -35,11 +38,18 @@ struct Avisos {
     const bool defeito = semResposta && falha >= ESPERA_DEFEITO;
 
     // A proximidade tem prioridade mesmo durante os cinco segundos do aviso.
-    const bool perto = cm >= 1 && cm <= 30;
+    const bool vendo = cm >= 1 && cm <= 30;
+    if (vendo) {
+      ultimoPerto = agora;
+      cmPerto = cm;
+    }
+    // Encostado demais, o objeto pode sumir da leitura. Não é caminho livre ainda.
+    const bool sumiu = obstaculo && cm <= 0 && agora - ultimoPerto < MEMORIA_PERTO;
+    const bool perto = vendo || sumiu;
     if (perto) {
       if (!obstaculo) inicioBipe = agora;
       alarme = false;
-      const uint32_t pausa = 50 + (cm - 1) * 250 / 29;
+      const uint32_t pausa = 50 + (cmPerto - 1) * 250 / 29;
       if (agora - inicioBipe >= 50 + pausa) inicioBipe = agora;
       bipe = agora - inicioBipe < 50;
     } else if (defeito) {

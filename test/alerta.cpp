@@ -115,6 +115,29 @@ TESTE("nada na frente aparece como livre e fica quieto") {
   CONFERE(bipes(1000) == 0);
 }
 
+TESTE("objeto que chega até encostar e some continua avisando por um segundo") {
+  for (long sumido : {ECO_LONGO, SEM_ECO}) {
+    ligarCom(pulsoDe(20), 0);
+    rodar(1000);
+    e().eco = pulsoDe(3);
+    rodar(1000);
+    e().eco = sumido;
+    rodar(900);
+    CONFERE(bipes(700) >= 5);
+  }
+  e().eco = ECO_LONGO;
+  rodar(1500);
+  CONFERE(bipes(1000) == 0);
+}
+
+TESTE("objeto que se afastou para de bipar na hora") {
+  ligarCom(pulsoDe(10), 0);
+  rodar(1000);
+  e().eco = pulsoDe(150);
+  rodar(700);
+  CONFERE(bipes(500) == 0);
+}
+
 TESTE("sensor desligado aparece como sem resposta") {
   ligarCom(SEM_ECO, 0);
   rodar(1000);
