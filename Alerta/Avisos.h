@@ -5,14 +5,21 @@
 const int SEM_RESPOSTA = -1;  // o sensor não respondeu: fio solto ou defeito
 const int CAMINHO_LIVRE = 0;  // o sensor respondeu e não há nada até 400 cm
 
+// Tempos em milissegundos.
+const uint32_t ESPERA_DEFEITO = 500;    // sem resposta por este tempo, é defeito
+const uint32_t DEFEITO_LIGADO = 600;    // bipe comprido, para não parecer obstáculo
+const uint32_t DEFEITO_PERIODO = 2000;
+
 struct Avisos {
   bool luz = false;
   bool bipe = false;
   uint32_t ultimoRuido = 0;
   uint32_t inicioBipe = 0;
   uint32_t inicioAlarme = 0;
+  uint32_t inicioFalha = 0;
   bool alarme = false;
   bool obstaculo = false;
+  bool semResposta = false;
 
   void atualizar(uint32_t agora, int cm, int som) {
     if (som >= 70) {
@@ -22,6 +29,11 @@ struct Avisos {
       luz = false;
     }
 
+    if (cm == SEM_RESPOSTA && !semResposta) inicioFalha = agora;
+    semResposta = cm == SEM_RESPOSTA;
+    const uint32_t falha = agora - inicioFalha;
+    const bool defeito = semResposta && falha >= ESPERA_DEFEITO;
+
     // A proximidade tem prioridade mesmo durante os cinco segundos do aviso.
     const bool perto = cm >= 1 && cm <= 30;
     if (perto) {
@@ -30,6 +42,10 @@ struct Avisos {
       const uint32_t pausa = 50 + (cm - 1) * 250 / 29;
       if (agora - inicioBipe >= 50 + pausa) inicioBipe = agora;
       bipe = agora - inicioBipe < 50;
+    } else if (defeito) {
+      // Sem o sensor ninguém sabe se o caminho está livre: vem antes do barulho.
+      alarme = false;
+      bipe = (falha - ESPERA_DEFEITO) % DEFEITO_PERIODO < DEFEITO_LIGADO;
     } else {
       if (alarme && agora - inicioAlarme >= 5000) alarme = false;
       if (!alarme && som >= 50 && som < 70) {

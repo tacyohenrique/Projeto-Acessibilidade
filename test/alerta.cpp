@@ -38,6 +38,16 @@ static int vezes(int pino, int ms) {
   return n;
 }
 static int bipes(int ms) { return vezes(FIO_BUZZER1, ms); }
+// Duração do bipe completo mais comprido dos últimos ms.
+static int maiorBipe(int ms) {
+  uint64_t ligou = 0, maior = 0;
+  for (const Mudanca &m : e().mudancas) {
+    if (m.pino != FIO_BUZZER1 || m.us + ms * 1000ULL < e().us) continue;
+    if (m.valor == HIGH) ligou = m.us;
+    else if (ligou && m.us - ligou > maior) maior = m.us - ligou;
+  }
+  return maior / 1000;
+}
 static bool noMonitor(const char *texto) {
   return e().serial.find(texto) != std::string::npos;
 }
@@ -109,6 +119,40 @@ TESTE("sensor desligado aparece como sem resposta") {
   ligarCom(SEM_ECO, 0);
   rodar(1000);
   CONFERE(noMonitor("sensor sem resposta") && !noMonitor("livre"));
+}
+
+TESTE("sensor desligado toca bipes compridos, diferentes dos de obstáculo") {
+  ligarCom(SEM_ECO, 0);
+  rodar(9000);
+  CONFERE(bipes(8000) == 4);
+  CONFERE(maiorBipe(8000) >= 580 && maiorBipe(8000) <= 640);
+  ligarCom(pulsoDe(20), 0);
+  rodar(9000);
+  CONFERE(maiorBipe(8000) <= 80);
+}
+
+TESTE("o aviso de sensor desligado vem antes do alarme de barulho") {
+  ligarCom(SEM_ECO, 60);
+  rodar(9000);
+  CONFERE(bipes(8000) == 4);
+}
+
+TESTE("uma falha rápida do sensor não toca o aviso de defeito") {
+  ligarCom(ECO_LONGO, 0);
+  rodar(1000);
+  e().eco = SEM_ECO;
+  rodar(300);
+  e().eco = ECO_LONGO;
+  rodar(2000);
+  CONFERE(bipes(3000) == 0);
+}
+
+TESTE("o aviso para quando o sensor volta") {
+  ligarCom(SEM_ECO, 0);
+  rodar(3000);
+  e().eco = ECO_LONGO;
+  rodar(2000);
+  CONFERE(bipes(1800) == 0 && e().pino[FIO_BUZZER1] == LOW);
 }
 
 TESTE("os dois buzzers tocam juntos") {
