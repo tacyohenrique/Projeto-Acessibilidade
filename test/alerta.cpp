@@ -268,3 +268,26 @@ TESTE("com barulho e obstáculo juntos, a distância continua sendo medida a cad
     CONFERE(e().medidas[i] - e().medidas[i - 1] <= 102000);
   CONFERE(bipes(1000) >= 3 && e().pino[FIO_LED] == HIGH);
 }
+
+TESTE("o tremor do microfone no silêncio é descontado") {
+  e().eco = ECO_LONGO;
+  e().som = onda(25);
+  ligar();
+  CONFERE(microfone.repouso == 25);
+  rodar(3000);
+  CONFERE(microfone.nivel == 0);
+  e().som = onda(25 + 49);
+  rodar(1000);
+  CONFERE(bipes(800) == 0);
+  e().som = onda(25 + 50);
+  rodar(1000);
+  CONFERE(bipes(800) >= 7);
+}
+
+TESTE("ligar no meio do barulho não deixa o aparelho surdo") {
+  e().eco = ECO_LONGO;
+  e().som = onda(300);
+  ligar();
+  rodar(1000);
+  CONFERE(e().pino[FIO_LED] == HIGH);
+}
