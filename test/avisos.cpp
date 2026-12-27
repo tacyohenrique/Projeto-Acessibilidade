@@ -29,6 +29,20 @@ TESTE("obstáculo passa na frente do alarme de barulho") {
   CONFERE(!a.alarme && a.bipe);
 }
 
+TESTE("depois do obstáculo, o aviso de defeito começa pelo bipe inteiro") {
+  Avisos a;
+  a.atualizar(5000, 10, 0);
+  a.atualizar(5100, SEM_RESPOSTA, 0);
+  a.atualizar(5999, SEM_RESPOSTA, 0);
+  CONFERE(a.obstaculo);
+  a.atualizar(6000, SEM_RESPOSTA, 0);
+  CONFERE(!a.obstaculo && a.bipe);
+  a.atualizar(6599, SEM_RESPOSTA, 0);
+  CONFERE(a.bipe);
+  a.atualizar(6600, SEM_RESPOSTA, 0);
+  CONFERE(!a.bipe);
+}
+
 TESTE("a virada do relógio, depois de 49 dias, não apaga a luz antes da hora") {
   Avisos a;
   a.atualizar(UINT32_MAX - 100, 0, 70);

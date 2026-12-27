@@ -18,11 +18,13 @@ struct Avisos {
   uint32_t inicioBipe = 0;
   uint32_t inicioAlarme = 0;
   uint32_t inicioFalha = 0;
+  uint32_t inicioDefeito = 0;
   uint32_t ultimoPerto = 0;
   int cmPerto = 0;
   bool alarme = false;
   bool obstaculo = false;
   bool semResposta = false;
+  bool defeito = false;
 
   void atualizar(uint32_t agora, int cm, int som) {
     if (som >= 70) {
@@ -34,8 +36,7 @@ struct Avisos {
 
     if (cm == SEM_RESPOSTA && !semResposta) inicioFalha = agora;
     semResposta = cm == SEM_RESPOSTA;
-    const uint32_t falha = agora - inicioFalha;
-    const bool defeito = semResposta && falha >= ESPERA_DEFEITO;
+    const bool semSensor = semResposta && agora - inicioFalha >= ESPERA_DEFEITO;
 
     // A proximidade tem prioridade mesmo durante os cinco segundos do aviso.
     const bool vendo = cm >= 1 && cm <= 30;
@@ -52,10 +53,11 @@ struct Avisos {
       const uint32_t pausa = 50 + (cmPerto - 1) * 250 / 29;
       if (agora - inicioBipe >= 50 + pausa) inicioBipe = agora;
       bipe = agora - inicioBipe < 50;
-    } else if (defeito) {
+    } else if (semSensor) {
       // Sem o sensor ninguém sabe se o caminho está livre: vem antes do barulho.
+      if (!defeito) inicioDefeito = agora;
       alarme = false;
-      bipe = (falha - ESPERA_DEFEITO) % DEFEITO_PERIODO < DEFEITO_LIGADO;
+      bipe = (agora - inicioDefeito) % DEFEITO_PERIODO < DEFEITO_LIGADO;
     } else {
       if (alarme && agora - inicioAlarme >= 5000) alarme = false;
       if (!alarme && som >= 50 && som < 70) {
@@ -65,5 +67,6 @@ struct Avisos {
       bipe = alarme && (agora - inicioAlarme) % 100 < 50;
     }
     obstaculo = perto;
+    defeito = semSensor && !perto;
   }
 };
