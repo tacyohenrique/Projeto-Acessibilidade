@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "author": "Erick Gustavo e TH",
+  "editor": "wokwi",
+  "parts": [
+    { "type": "wokwi-arduino-uno", "id": "uno", "top": 180, "left": 0, "attrs": {} },
+    { "type": "wokwi-hc-sr04", "id": "distancia", "top": -20, "left": 20, "attrs": { "distance": "150" } },
+    { "type": "wokwi-led", "id": "luz", "top": 20, "left": 300, "attrs": { "color": "yellow" } },
+    { "type": "wokwi-resistor", "id": "r1", "top": 110, "left": 280, "attrs": { "value": "220" } },
+    { "type": "chip-buzzer-ativo", "id": "ativo1", "top": 20, "left": 400, "attrs": {} },
+    { "type": "chip-buzzer-ativo", "id": "ativo2", "top": 130, "left": 400, "attrs": {} },
+    { "type": "wokwi-buzzer", "id": "buzzer1", "top": -20, "left": 560, "attrs": { "volume": "0.2" } },
+    { "type": "wokwi-buzzer", "id": "buzzer2", "top": 110, "left": 560, "attrs": { "volume": "0.2" } },
+    { "type": "wokwi-potentiometer", "id": "volume", "top": 420, "left": 40, "attrs": { "value": "0" } },
+    { "type": "chip-microfone", "id": "microfone", "top": 440, "left": 200, "attrs": {} }
+  ],
+  "connections": [
+    [ "uno:5", "distancia:TRIG", "green", [] ],
+    [ "uno:6", "distancia:ECHO", "blue", [] ],
+    [ "uno:5V", "distancia:VCC", "red", [] ],
+    [ "uno:GND.1", "distancia:GND", "black", [] ],
+    [ "uno:11", "r1:2", "yellow", [] ],
+    [ "r1:1", "luz:A", "yellow", [] ],
+    [ "uno:GND.1", "luz:C", "black", [] ],
+    [ "uno:9", "ativo1:SIG", "orange", [] ],
+    [ "ativo1:SOM", "buzzer1:2", "orange", [] ],
+    [ "uno:GND.1", "buzzer1:1", "black", [] ],
+    [ "uno:13", "ativo2:SIG", "purple", [] ],
+    [ "ativo2:SOM", "buzzer2:2", "purple", [] ],
+    [ "uno:GND.1", "buzzer2:1", "black", [] ],
+    [ "volume:SIG", "microfone:VOLUME", "white", [] ],
+    [ "uno:5V", "volume:VCC", "red", [] ],
+    [ "uno:GND.2", "volume:GND", "black", [] ],
+    [ "microfone:SAIDA", "uno:A0", "white", [] ],
+    [ "uno:5V", "microfone:VCC", "red", [] ],
+    [ "uno:GND.2", "microfone:GND", "black", [] ]
+  ]
+}

@@ -1,0 +1,5 @@
+{
+  "name": "Microfone",
+  "author": "Erick Gustavo e TH",
+  "pins": ["VCC", "GND", "VOLUME", "SAIDA"]
+}

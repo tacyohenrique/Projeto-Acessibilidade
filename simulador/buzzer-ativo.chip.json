@@ -1,0 +1,5 @@
+{
+  "name": "Buzzer ativo",
+  "author": "Erick Gustavo e TH",
+  "pins": ["SIG", "SOM"]
+}
