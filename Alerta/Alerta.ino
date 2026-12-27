@@ -26,7 +26,7 @@ void medirRepouso() {
   delay(200);
   microfone.aprenderRepouso(millis());
   const unsigned long inicio = millis();
-  while (millis() - inicio < 500) microfone.ouvir(millis(), analogRead(som));
+  while (millis() - inicio < 500) microfone.ouvir(millis(), analogRead(som), false);
   microfone.aprendendo = false;
 }
 
@@ -76,7 +76,7 @@ void loop() {
     Serial.println(microfone.nivel);
   }
   // Uma leitura do som por volta, sem esperar: o obstáculo continua sendo medido.
-  microfone.ouvir(millis(), analogRead(som));
+  microfone.ouvir(millis(), analogRead(som), avisos.bipe);
   avisos.atualizar(millis(), distancia, microfone.nivel);
   digitalWrite(led, avisos.luz);
   digitalWrite(buzzer1, avisos.bipe);

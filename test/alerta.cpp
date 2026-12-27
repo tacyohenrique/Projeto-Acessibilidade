@@ -291,3 +291,38 @@ TESTE("ligar no meio do barulho não deixa o aparelho surdo") {
   rodar(1000);
   CONFERE(e().pino[FIO_LED] == HIGH);
 }
+
+// Microfone que também escuta os buzzers do próprio aparelho, com 10 ms de sobra.
+static int ouvindoOsBuzzers(uint64_t us) {
+  static uint64_t ultimo = 0;
+  if (us < ultimo) ultimo = 0;
+  if (e().pino[FIO_BUZZER1] || e().pino[FIO_BUZZER2]) ultimo = us;
+  return ultimo && us - ultimo < 10000 ? onda(300)(us) : 512;
+}
+
+TESTE("o bipe do próprio aparelho não conta como barulho") {
+  for (long eco : {pulsoDe(5), pulsoDe(20), SEM_ECO}) {
+    e().eco = eco;
+    e().som = ouvindoOsBuzzers;
+    ligar();
+    CONFERE(microfone.repouso == 0);
+    rodar(8000);
+    CONFERE(vezes(FIO_LED, 7900) == 0);
+  }
+}
+
+TESTE("o alarme de barulho não se alimenta do próprio bipe") {
+  ligarCom(ECO_LONGO, 60);
+  rodar(500);
+  e().som = ouvindoOsBuzzers;
+  rodar(8000);
+  CONFERE(bipes(2000) == 0 && e().pino[FIO_LED] == LOW);
+}
+
+TESTE("barulho alto ainda acende a luz durante os bipes de obstáculo") {
+  ligarCom(pulsoDe(5), 0);
+  rodar(1000);
+  e().som = onda(200);
+  rodar(500);
+  CONFERE(e().pino[FIO_LED] == HIGH);
+}
