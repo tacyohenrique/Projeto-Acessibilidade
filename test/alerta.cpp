@@ -59,6 +59,20 @@ TESTE("os pinos ficam no modo certo e o monitor abre a 9600") {
   CONFERE(e().velocidade == 9600);
 }
 
+TESTE("ao ligar, a luz acende e cada buzzer toca uma vez, um depois do outro") {
+  ligarCom(ECO_LONGO, 0);
+  CONFERE(vezes(FIO_LED, 2000) == 1);
+  CONFERE(vezes(FIO_BUZZER1, 2000) == 1 && vezes(FIO_BUZZER2, 2000) == 1);
+  bool um = false, dois = false;
+  for (const Mudanca &m : e().mudancas) {
+    if (m.pino == FIO_BUZZER1) um = m.valor;
+    if (m.pino == FIO_BUZZER2) dois = m.valor;
+    CONFERE(!(um && dois));
+  }
+  for (int p : {FIO_LED, FIO_BUZZER1, FIO_BUZZER2}) CONFERE(e().pino[p] == LOW);
+  CONFERE(e().us < 1500000);
+}
+
 TESTE("a distância é medida a cada 100 ms") {
   ligarCom(ECO_LONGO, 0);
   rodar(3000);

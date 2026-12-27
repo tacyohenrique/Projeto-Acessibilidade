@@ -7,6 +7,19 @@ uint32_t ultimaLeitura = 0;
 int distancia = 0;
 int ruido = 0;
 
+// Um buzzer de cada vez, com a luz acesa: dá para saber se os três funcionam.
+void sinalDePartida() {
+  digitalWrite(led, HIGH);
+  digitalWrite(buzzer1, HIGH);
+  delay(150);
+  digitalWrite(buzzer1, LOW);
+  delay(100);
+  digitalWrite(buzzer2, HIGH);
+  delay(150);
+  digitalWrite(buzzer2, LOW);
+  digitalWrite(led, LOW);
+}
+
 void setup() {
   pinMode(trig, OUTPUT);
   pinMode(echo, INPUT);
@@ -15,6 +28,7 @@ void setup() {
   pinMode(led, OUTPUT);
   pinMode(som, INPUT);
   Serial.begin(9600);
+  sinalDePartida();
 }
 
 int medirDistancia() {
