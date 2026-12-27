@@ -9,3 +9,4 @@ for teste in avisos alerta; do
   g++ -std=c++11 -Wall -Wextra -Werror -Itest "test/$teste.cpp" -o "$pasta/$teste"
   "$pasta/$teste"
 done
+python3 test/conferir.py
