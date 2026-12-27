@@ -19,7 +19,7 @@ jobs:
         with:
           persist-credentials: false
       - name: Simular o relógio e os sensores
-        run: g++ -std=c++11 -Wall -Wextra test/avisos.cpp -o /tmp/avisos && /tmp/avisos
+        run: test/rodar.sh
       - uses: arduino/setup-arduino-cli@v2
         with:
           version: 1.3.1
