@@ -10,6 +10,9 @@ const uint32_t MEMORIA_PERTO = 1000;    // continua avisando se o objeto sumir d
 const uint32_t ESPERA_DEFEITO = 500;    // sem resposta por este tempo, é defeito
 const uint32_t DEFEITO_LIGADO = 600;    // bipe comprido, para não parecer obstáculo
 const uint32_t DEFEITO_PERIODO = 2000;
+const uint32_t PARADO_APOS = 4000;      // sem mudar de distância, vira lembrete
+const uint32_t LEMBRETE_PERIODO = 3000;
+const int TREMOR_CM = 1;                // a leitura varia 1 cm sozinha
 
 struct Avisos {
   bool luz = false;
@@ -21,8 +24,11 @@ struct Avisos {
   uint32_t inicioDefeito = 0;
   uint32_t ultimoPerto = 0;
   int cmPerto = 0;
+  int cmParado = 0;
+  uint32_t inicioParado = 0;
   bool alarme = false;
   bool obstaculo = false;
+  bool lembrete = false;
   bool semResposta = false;
   bool defeito = false;
 
@@ -48,10 +54,18 @@ struct Avisos {
     const bool sumiu = obstaculo && cm <= 0 && agora - ultimoPerto < MEMORIA_PERTO;
     const bool perto = vendo || sumiu;
     if (perto) {
-      if (!obstaculo) inicioBipe = agora;
+      const int mudou = cmPerto - cmParado;
+      if (!obstaculo || mudou > TREMOR_CM || mudou < -TREMOR_CM) {
+        // Chegou agora ou se mexeu: volta ao aviso normal sem esperar o lembrete.
+        if (!obstaculo || lembrete) inicioBipe = agora;
+        cmParado = cmPerto;
+        inicioParado = agora;
+      }
+      lembrete = agora - inicioParado >= PARADO_APOS;
       alarme = false;
       const uint32_t pausa = 50 + (cmPerto - 1) * 250 / 29;
-      if (agora - inicioBipe >= 50 + pausa) inicioBipe = agora;
+      const uint32_t periodo = lembrete ? LEMBRETE_PERIODO : 50 + pausa;
+      if (agora - inicioBipe >= periodo) inicioBipe = agora;
       bipe = agora - inicioBipe < 50;
     } else if (semSensor) {
       // Sem o sensor ninguém sabe se o caminho está livre: vem antes do barulho.

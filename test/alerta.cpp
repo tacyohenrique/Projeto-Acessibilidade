@@ -158,6 +158,43 @@ TESTE("objeto que se afastou para de bipar na hora") {
   CONFERE(bipes(500) == 0);
 }
 
+TESTE("objeto parado por 30 segundos vira um lembrete espaçado") {
+  ligarCom(pulsoDe(20), 0);
+  rodar(3500);
+  CONFERE(bipes(3000) >= 10);
+  rodar(26500);
+  CONFERE(bipes(24000) >= 7 && bipes(24000) <= 9);
+}
+
+TESTE("depois de parado, chegar mais perto volta ao aviso normal na hora") {
+  ligarCom(pulsoDe(20), 0);
+  rodar(30000);
+  e().eco = pulsoDe(18);
+  rodar(150);
+  CONFERE(bipes(150) == 1);
+  rodar(1000);
+  CONFERE(bipes(1000) >= 3);
+}
+
+TESTE("chegar perto bem devagar também volta ao aviso normal") {
+  ligarCom(pulsoDe(25), 0);
+  rodar(10000);
+  for (int cm = 24; cm >= 15; cm--) {
+    e().eco = pulsoDe(cm);
+    rodar(1500);
+  }
+  CONFERE(bipes(13000) >= 35);
+}
+
+TESTE("a leitura tremendo 1 cm ainda conta como parado") {
+  ligarCom(pulsoDe(20), 0);
+  for (int i = 0; i < 100; i++) {
+    e().eco = pulsoDe(19 + i % 2);
+    rodar(100);
+  }
+  CONFERE(bipes(5000) <= 2);
+}
+
 TESTE("sensor desligado aparece como sem resposta") {
   ligarCom(SEM_ECO, 0);
   rodar(1000);
@@ -266,7 +303,7 @@ TESTE("com barulho e obstáculo juntos, a distância continua sendo medida a cad
   rodar(5000);
   for (size_t i = 1; i < e().medidas.size(); i++)
     CONFERE(e().medidas[i] - e().medidas[i - 1] <= 102000);
-  CONFERE(bipes(1000) >= 3 && e().pino[FIO_LED] == HIGH);
+  CONFERE(bipes(5000) >= 10 && e().pino[FIO_LED] == HIGH);
 }
 
 TESTE("o tremor do microfone no silêncio é descontado") {
