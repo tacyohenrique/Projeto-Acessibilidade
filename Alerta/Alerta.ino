@@ -18,15 +18,25 @@ void setup() {
 }
 
 int medirDistancia() {
+  // ECHO ligado antes do pedido: a medida anterior não acabou ou o fio está em curto.
+  if (digitalRead(echo) == HIGH) return SEM_RESPOSTA;
   digitalWrite(trig, LOW);
   delayMicroseconds(2);
   digitalWrite(trig, HIGH);
   delayMicroseconds(10);
   digitalWrite(trig, LOW);
-  // Limita a espera pelo eco mesmo com o sensor desconectado.
-  const unsigned long pulso = pulseIn(echo, HIGH, 25000UL);
-  const int cm = pulso * 17UL / 1000UL;
-  return cm >= 2 && cm <= 400 ? cm : 0;
+  // O sensor levanta o ECHO logo depois do pedido. Se não levantar, não está respondendo.
+  const unsigned long pedido = micros();
+  while (digitalRead(echo) == LOW)
+    if (micros() - pedido >= 2000) return SEM_RESPOSTA;
+
+  // O tempo com o ECHO ligado é a ida e a volta do som. 24 ms já passam de 400 cm.
+  const unsigned long subiu = micros();
+  while (digitalRead(echo) == HIGH)
+    if (micros() - subiu >= 24000) return CAMINHO_LIVRE;
+  const int cm = (micros() - subiu) * 17UL / 1000UL;
+  if (cm > 400) return CAMINHO_LIVRE;
+  return cm < 1 ? 1 : cm;  // menos de 1 cm é objeto encostado
 }
 
 void loop() {
@@ -35,7 +45,9 @@ void loop() {
     distancia = medirDistancia();
     ruido = analogRead(som);
     Serial.print("Distancia (cm): ");
-    Serial.print(distancia);
+    if (distancia == SEM_RESPOSTA) Serial.print("sensor sem resposta");
+    else if (distancia == CAMINHO_LIVRE) Serial.print("livre");
+    else Serial.print(distancia);
     Serial.print(" | Som: ");
     Serial.println(ruido);
   }

@@ -88,7 +88,27 @@ TESTE("a leitura vai até 400 cm") {
 TESTE("acima de 400 cm não vira distância") {
   ligarCom(pulsoDe(401), 0);
   rodar(1000);
-  CONFERE(!noMonitor("401"));
+  CONFERE(noMonitor("Distancia (cm): livre ") && !noMonitor("401"));
+}
+
+TESTE("objeto encostado no sensor bipa rápido") {
+  ligarCom(20, 0);
+  rodar(2000);
+  CONFERE(noMonitor("Distancia (cm): 1 "));
+  CONFERE(bipes(1000) >= 9);
+}
+
+TESTE("nada na frente aparece como livre e fica quieto") {
+  ligarCom(ECO_LONGO, 0);
+  rodar(2000);
+  CONFERE(noMonitor("livre") && !noMonitor("sem resposta"));
+  CONFERE(bipes(1000) == 0);
+}
+
+TESTE("sensor desligado aparece como sem resposta") {
+  ligarCom(SEM_ECO, 0);
+  rodar(1000);
+  CONFERE(noMonitor("sensor sem resposta") && !noMonitor("livre"));
 }
 
 TESTE("os dois buzzers tocam juntos") {

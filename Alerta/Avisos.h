@@ -1,6 +1,10 @@
 #pragma once
 #include <stdint.h>
 
+// O que a leitura diz quando não é uma distância.
+const int SEM_RESPOSTA = -1;  // o sensor não respondeu: fio solto ou defeito
+const int CAMINHO_LIVRE = 0;  // o sensor respondeu e não há nada até 400 cm
+
 struct Avisos {
   bool luz = false;
   bool bipe = false;
@@ -19,7 +23,7 @@ struct Avisos {
     }
 
     // A proximidade tem prioridade mesmo durante os cinco segundos do aviso.
-    const bool perto = cm >= 2 && cm <= 30;
+    const bool perto = cm >= 1 && cm <= 30;
     if (perto) {
       if (!obstaculo) inicioBipe = agora;
       alarme = false;
