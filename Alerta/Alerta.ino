@@ -21,9 +21,8 @@ void sinalDePartida() {
   digitalWrite(led, LOW);
 }
 
-// Meio segundo ouvindo o ambiente, já com os buzzers calados.
+// Meio segundo ouvindo o ambiente.
 void medirRepouso() {
-  delay(200);
   microfone.aprenderRepouso(millis());
   const unsigned long inicio = millis();
   while (millis() - inicio < 500) microfone.ouvir(millis(), analogRead(som), false);

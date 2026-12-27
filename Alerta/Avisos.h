@@ -57,7 +57,7 @@ struct Avisos {
       const int mudou = cmPerto - cmParado;
       if (!obstaculo || mudou > TREMOR_CM || mudou < -TREMOR_CM) {
         // Chegou agora ou se mexeu: volta ao aviso normal sem esperar o lembrete.
-        if (!obstaculo || lembrete) inicioBipe = agora;
+        if (!obstaculo) inicioBipe = agora;
         cmParado = cmPerto;
         inicioParado = agora;
       }
