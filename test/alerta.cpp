@@ -363,3 +363,12 @@ TESTE("barulho alto ainda acende a luz durante os bipes de obstáculo") {
   rodar(500);
   CONFERE(e().pino[FIO_LED] == HIGH);
 }
+
+TESTE("trecho todo coberto pelo bipe não zera a medida do som") {
+  Microfone m;
+  m.abrirTrecho(0);
+  for (uint32_t ms = 0; ms <= 50; ms++) m.ouvir(ms, ms % 2 ? 560 : 500, false);
+  CONFERE(m.nivel == 60);
+  for (uint32_t ms = 51; ms <= 101; ms++) m.ouvir(ms, 900, true);
+  CONFERE(m.nivel == 60);
+}

@@ -43,8 +43,10 @@ struct Microfone {
     }
     if (agora - inicio < TRECHO) return;
 
-    const int tamanho = maior > menor ? maior - menor : 0;
+    const bool ouviu = maior >= menor;
+    const int tamanho = maior - menor;
     abrirTrecho(agora);
+    if (!ouviu) return;  // o bipe cobriu o trecho todo: vale a medida anterior
     if (aprendendo) {
       // Vale o trecho mais quieto: uma tosse ao ligar não atrapalha.
       if (tamanho < repouso) repouso = tamanho;
