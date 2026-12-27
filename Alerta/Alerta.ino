@@ -31,7 +31,7 @@ void medirRepouso() {
 
 void setup() {
   pinMode(trig, OUTPUT);
-  pinMode(echo, INPUT);
+  pinMode(echo, INPUT_PULLUP);  // com o fio solto, lê sempre ligado em vez de ruído
   pinMode(buzzer1, OUTPUT);
   pinMode(buzzer2, OUTPUT);
   pinMode(led, OUTPUT);

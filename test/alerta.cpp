@@ -61,7 +61,7 @@ static bool noMonitor(const char *texto) {
 TESTE("os pinos ficam no modo certo e o monitor abre a 9600") {
   ligarCom(ECO_LONGO, 0);
   for (int p : {FIO_TRIG, FIO_BUZZER1, FIO_BUZZER2, FIO_LED}) CONFERE(e().modo[p] == OUTPUT);
-  for (int p : {FIO_ECHO, FIO_SOM}) CONFERE(e().modo[p] == INPUT);
+  CONFERE(e().modo[FIO_ECHO] != OUTPUT && e().modo[FIO_SOM] == INPUT);
   CONFERE(e().velocidade == 9600);
 }
 
@@ -209,6 +209,13 @@ TESTE("sensor desligado toca bipes compridos, diferentes dos de obstáculo") {
   ligarCom(pulsoDe(20), 0);
   rodar(9000);
   CONFERE(maiorBipe(8000) <= 80);
+}
+
+TESTE("fio do ECHO solto também toca o aviso de sensor desligado") {
+  ligarCom(FIO_SOLTO, 0);
+  rodar(9000);
+  CONFERE(noMonitor("sensor sem resposta") && !noMonitor("livre"));
+  CONFERE(bipes(8000) == 4 && maiorBipe(8000) >= 580);
 }
 
 TESTE("o aviso de sensor desligado vem antes do alarme de barulho") {

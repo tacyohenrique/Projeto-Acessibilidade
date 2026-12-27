@@ -9,7 +9,7 @@
 
 typedef uint8_t byte;
 const int LOW = 0, HIGH = 1;
-const int INPUT = 0, OUTPUT = 1;
+const int INPUT = 0, OUTPUT = 1, INPUT_PULLUP = 2;
 const int A0 = 14;
 
 namespace placa {
@@ -19,6 +19,7 @@ const int FIO_TRIG = 5, FIO_ECHO = 6, FIO_BUZZER1 = 9, FIO_BUZZER2 = 13;
 const int FIO_LED = 11, FIO_SOM = A0;
 
 const long SEM_ECO = -1;       // sensor desligado: o ECHO nunca sobe
+const long FIO_SOLTO = -2;     // ECHO fora do pino: ninguém segura o valor
 const long ECO_LONGO = 38000;  // nada na frente: o HC-SR04 segura 38 ms
 
 struct Mudanca {
@@ -51,6 +52,11 @@ inline Estado &e() {
 inline long pulsoDe(int cm) { return (cm * 2 + 1) * 500L / 17; }
 
 inline int lerEcho() {
+  if (e().eco == FIO_SOLTO) {
+    // Com o resistor interno o pino solto fica ligado. Sem ele, lê ruído.
+    if (e().modo[FIO_ECHO] == INPUT_PULLUP) return HIGH;
+    return e().us * 7919 / 512 % 3 == 0;
+  }
   return e().mediu && e().us >= e().subida && e().us < e().descida;
 }
 
@@ -65,7 +71,7 @@ inline void escrever(int p, int v) {
   } else if (s.us - s.trigEm >= 10 && !lerEcho()) {
     // O HC-SR04 só mede com pelo menos 10 microssegundos de TRIG.
     s.medidas.push_back(s.us);
-    s.mediu = s.eco != SEM_ECO;
+    s.mediu = s.eco > 0;
     s.subida = s.us + 450;
     s.descida = s.subida + s.eco;
   }
