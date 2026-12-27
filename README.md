@@ -1,5 +1,7 @@
 # Alerta de proximidade e ruído
 
+**Português** · [English](README.en.md)
+
 Abra [Alerta.ino](Alerta/Alerta.ino) na IDE do Arduino. A placa de referência para a compilação é o Arduino Uno. O arquivo historico-comentado.txt preserva a explicação da versão antiga, que interrompia as leituras durante os avisos.
 
 | Componente | Pino |
