@@ -21,3 +21,5 @@ g++ -std=c++11 test/avisos.cpp -o /tmp/avisos && /tmp/avisos
 ```
 
 A simulação injeta leituras e tempos na lógica dos avisos. Na bancada, acompanhe o monitor serial a 9600 baud. Ative o LED com som e aproxime um objeto a 20 cm durante o aviso. Verifique se as leituras continuam e o bipe começa antes de a luz apagar. A validação física e a calibração continuam necessárias.
+
+[Trello público](https://trello.com/b/UDkC9xAK)
