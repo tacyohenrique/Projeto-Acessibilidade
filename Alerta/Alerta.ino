@@ -1,11 +1,12 @@
 #include <Arduino.h>
 #include "Avisos.h"
+#include "Microfone.h"
 
 const byte trig = 5, echo = 6, buzzer1 = 9, buzzer2 = 13, led = 11, som = A0;
 Avisos avisos;
+Microfone microfone;
 uint32_t ultimaLeitura = 0;
 int distancia = 0;
-int ruido = 0;
 
 // Um buzzer de cada vez, com a luz acesa: dá para saber se os três funcionam.
 void sinalDePartida() {
@@ -57,15 +58,16 @@ void loop() {
   if (millis() - ultimaLeitura >= 100) {
     ultimaLeitura = millis();
     distancia = medirDistancia();
-    ruido = analogRead(som);
     Serial.print("Distancia (cm): ");
     if (distancia == SEM_RESPOSTA) Serial.print("sensor sem resposta");
     else if (distancia == CAMINHO_LIVRE) Serial.print("livre");
     else Serial.print(distancia);
     Serial.print(" | Som: ");
-    Serial.println(ruido);
+    Serial.println(microfone.nivel);
   }
-  avisos.atualizar(millis(), distancia, ruido);
+  // Uma leitura do som por volta, sem esperar: o obstáculo continua sendo medido.
+  microfone.ouvir(millis(), analogRead(som));
+  avisos.atualizar(millis(), distancia, microfone.nivel);
   digitalWrite(led, avisos.luz);
   digitalWrite(buzzer1, avisos.bipe);
   digitalWrite(buzzer2, avisos.bipe);

@@ -13,21 +13,27 @@ static void rodar(int ms) {
 
 static void ligar() {
   const long eco = e().eco;
-  const auto microfone = e().som;
+  const auto barulho = e().som;
   e() = Estado();
   e().eco = eco;
-  e().som = microfone;
+  e().som = barulho;
   avisos = Avisos();
   ultimaLeitura = 0;
   distancia = 0;
-  ruido = 0;
+  microfone = Microfone();
   setup();
 }
 
-static void ligarCom(long eco, int som) {
+// Som contínuo: o microfone sobe e desce a cada milissegundo em volta do repouso.
+static std::function<int(uint64_t)> onda(int tamanho, int repouso = 512) {
+  return [=](uint64_t us) { return repouso + (us / 1000 % 2 ? tamanho : 0); };
+}
+
+static void ligarCom(long eco, int som, int repouso = 512) {
   e().eco = eco;
-  e().som = [som](uint64_t) { return som; };
+  e().som = onda(0, repouso);
   ligar();
+  e().som = onda(som, repouso);
 }
 
 // Quantas vezes o pino ligou nos últimos ms.
@@ -221,4 +227,44 @@ TESTE("som em 70 acende a luz sem o alarme") {
   ligarCom(ECO_LONGO, 70);
   rodar(1000);
   CONFERE(bipes(800) == 0 && e().pino[FIO_LED] == HIGH);
+}
+
+TESTE("no silêncio fica quieto, com o microfone parado em 0 ou em 512") {
+  for (int repouso : {0, 512}) {
+    ligarCom(ECO_LONGO, 0, repouso);
+    rodar(6000);
+    CONFERE(bipes(5000) == 0 && vezes(FIO_LED, 5000) == 0);
+  }
+}
+
+TESTE("conversa toca o alarme, com o microfone parado em 0 ou em 512") {
+  for (int repouso : {0, 512}) {
+    ligarCom(ECO_LONGO, 0, repouso);
+    e().som = onda(60, repouso);
+    rodar(1000);
+    CONFERE(bipes(800) >= 7 && e().pino[FIO_LED] == LOW);
+  }
+}
+
+TESTE("batida de 30 ms é ouvida em qualquer momento, 100 de 100") {
+  int ouvidas = 0;
+  for (int i = 0; i < 100; i++) {
+    ligarCom(ECO_LONGO, 0);
+    const uint64_t batida = e().us + 1000000 + i * 1000;
+    const auto barulho = onda(200);
+    e().som = [=](uint64_t us) {
+      return us >= batida && us < batida + 30000 ? barulho(us) : 512;
+    };
+    rodar(1400);
+    ouvidas += e().pino[FIO_LED] == HIGH;
+  }
+  CONFERE(ouvidas == 100);
+}
+
+TESTE("com barulho e obstáculo juntos, a distância continua sendo medida a cada 100 ms") {
+  ligarCom(pulsoDe(20), 200);
+  rodar(5000);
+  for (size_t i = 1; i < e().medidas.size(); i++)
+    CONFERE(e().medidas[i] - e().medidas[i - 1] <= 102000);
+  CONFERE(bipes(1000) >= 3 && e().pino[FIO_LED] == HIGH);
 }
