@@ -3,6 +3,7 @@
 
 const byte trig = 5, echo = 6, buzzer1 = 9, buzzer2 = 13, led = 11, som = A0;
 Avisos avisos;
+FiltroDistancia filtro;
 uint32_t ultimaLeitura = 0;
 int distancia = 0;
 int ruido = 0;
@@ -32,7 +33,7 @@ int medirDistancia() {
 void loop() {
   if (millis() - ultimaLeitura >= 100) {
     ultimaLeitura = millis();
-    distancia = medirDistancia();
+    distancia = filtro.registrar(medirDistancia());
     ruido = analogRead(som);
     Serial.print("Distancia (cm): ");
     Serial.print(distancia);
