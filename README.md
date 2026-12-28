@@ -2,16 +2,33 @@
 
 **Português** · [English](README.en.md)
 
-Abra [Alerta.ino](Alerta/Alerta.ino) na IDE do Arduino. A placa de referência para a compilação é o Arduino Uno. O arquivo historico-comentado.txt preserva a explicação da versão antiga, que interrompia as leituras durante os avisos.
+Este protótipo com Arduino Uno avisa sobre obstáculos próximos e ruído. Não substitui bengala nem cão-guia. Teste na bancada antes de usar.
 
-| Componente | Pino |
-|---|---|
-| Ultrassom TRIG e ECHO | D5 e D6 |
-| Buzzers | D9 e D13 |
-| LED | D11 |
-| Sensor de som | A0 |
+## Peças e montagem
 
-A leitura ocorre a cada 100 ms, com até 25 ms de espera pelo eco. Entre 2 e 30 cm, o obstáculo tem prioridade sobre o alarme sonoro. De 50 a 69 na entrada analógica, o alarme intercala bipes. A partir de 70, a luz permanece acesa por cinco segundos após a última leitura alta. Os valores analógicos dependem da calibração do módulo.
+Use um Uno R3, HC-SR04, KY-038, dois módulos de buzzer ativo de 5 V com entrada ativa em nível alto e driver integrado, um LED, um resistor de 330 Ω, jumpers e protoboard. São peças de referência. Monte com o USB desconectado e confira a polaridade antes de alimentar pelo USB. Não ligue buzzers sem driver diretamente aos pinos. D13 também aciona o LED da placa.
+
+```text
+Uno 5V  ── VCC (HC-SR04, KY-038, buzzer 1, buzzer 2)
+Uno GND ── GND (HC-SR04, KY-038, buzzer 1, buzzer 2)
+D5      ── TRIG (HC-SR04)
+D6      ── ECHO (HC-SR04)
+A0      ── AO (KY-038)
+D9      ── IN (buzzer 1)
+D13     ── IN (buzzer 2)
+D11     ── 330 Ω ── LED (+) ── LED (−) ── GND
+```
+
+## Avisos
+
+| Entrada | Som | LED externo |
+| --- | --- | --- |
+| Obstáculo de 2 a 160 cm | Bipes de 50 ms a cada 100–350 ms, mais rápidos de perto | Aceso por 200 ms a cada 500 ms |
+| Ruído de 50 a 69 | Dois bipes de 150 ms com pausa de 150 ms, a cada segundo por 5 s | Sem alteração |
+| Ruído ≥70 | Sem novo bipe | Aceso por 5 s após a última leitura alta |
+| Obstáculo durante ruído | Obstáculo tem prioridade | Se estava aceso, apaga por 200 ms a cada 500 ms |
+
+Leituras a cada 100 ms, com espera de até 25 ms pelo eco. A mediana de três amostras trata ausência de eco como fora da faixa. A falta de eco não garante caminho livre. Calibre os limiares analógicos no módulo real.
 
 ## Verificação
 
