@@ -29,6 +29,7 @@ struct Avisos {
   uint32_t inicioAlarme = 0;
   uint32_t inicioPulso = 0;
   bool pulso = false;
+  bool intervaloAtivo = false;
 
   static uint32_t periodoBipe(int cm) {
     return 100UL + (cm - 2) * 250UL / (limiteCm - 2);
@@ -59,7 +60,9 @@ struct Avisos {
     }
 
     // Um pulso de 200 ms a cada 500 ms. Com ruído, o pulso apaga a luz.
-    if (perto && (!obstaculo || agora - inicioPulso >= 500)) {
+    if (agora - inicioPulso >= 500) intervaloAtivo = false;
+    if (perto && !intervaloAtivo) {
+      intervaloAtivo = true;
       inicioPulso = agora;
       pulso = true;
     }

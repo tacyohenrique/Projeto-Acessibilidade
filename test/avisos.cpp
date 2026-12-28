@@ -85,4 +85,12 @@ int main() {
     if (a.luz && !anterior) ++pulsos;
   }
   assert(pulsos == 2);
+
+  Avisos intermitente;
+  pulsos = 0;
+  for (int ms = 0; ms < 1000; ms += 100) {
+    intermitente.atualizar(ms, ms % 200 == 0 ? 160 : 161, 0);
+    if (intermitente.luz) ++pulsos;
+  }
+  assert(pulsos == 2);
 }
